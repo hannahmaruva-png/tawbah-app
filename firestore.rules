@@ -1,0 +1,179 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidPledge(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.label is string && data.label.size() >= 1 && data.label.size() <= 40 &&
+             data.streakStartEpochMs is int && data.streakStartEpochMs >= 0 && data.streakStartEpochMs <= 4102444800000 &&
+             data.longestStreakDays is int && data.longestStreakDays >= 0 && data.longestStreakDays <= 36500 &&
+             data.totalCleanDays is int && data.totalCleanDays >= 0 && data.totalCleanDays <= 36500 &&
+             data.totalResets is int && data.totalResets >= 0 && data.totalResets <= 10000 &&
+             data.lastCheckInDate is string && data.lastCheckInDate.size() <= 16 &&
+             data.lastReflectionNote is string && data.lastReflectionNote.size() <= 280 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDhikrCounter(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.phraseKey is string && data.phraseKey.size() >= 1 && data.phraseKey.size() <= 50 &&
+             data.sessionCount is int && data.sessionCount >= 0 && data.sessionCount <= 100000 &&
+             data.lifetimeCount is int && data.lifetimeCount >= 0 && data.lifetimeCount <= 10000000 &&
+             data.targetCount is int && data.targetCount >= 1 && data.targetCount <= 10000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUserPreferences(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.nightlyReminderEnabled is bool &&
+             data.reminderHour is int && data.reminderHour >= 0 && data.reminderHour <= 23 &&
+             data.reminderMinute is int && data.reminderMinute >= 0 && data.reminderMinute <= 59 &&
+             data.hapticFeedbackEnabled is bool &&
+             data.showTransliteration is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // Private anonymous pledges scoped to owner
+    match /users/{userId}/pledges/{pledgeId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(pledgeId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidId(pledgeId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'label', 'streakStartEpochMs', 'longestStreakDays',
+                         'totalCleanDays', 'totalResets', 'lastCheckInDate',
+                         'lastReflectionNote', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'label', 'streakStartEpochMs', 'longestStreakDays',
+                         'totalCleanDays', 'totalResets', 'lastCheckInDate',
+                         'lastReflectionNote', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidPledge(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidPledge(incoming()) &&
+                       isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidId(pledgeId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action: Rename pledge label
+                         incoming().diff(existing()).affectedKeys().hasOnly(['label', 'updatedAt']) ||
+                         // Action: Daily steadfast check-in / reflection
+                         incoming().diff(existing()).affectedKeys().hasOnly(['lastCheckInDate', 'lastReflectionNote', 'totalCleanDays', 'longestStreakDays', 'updatedAt']) ||
+                         // Action: Renew Tawbah (reset streak)
+                         incoming().diff(existing()).affectedKeys().hasOnly(['streakStartEpochMs', 'longestStreakDays', 'totalResets', 'lastReflectionNote', 'updatedAt'])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(pledgeId);
+    }
+
+    // Dhikr counters scoped to owner
+    match /users/{userId}/dhikr/{dhikrId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(dhikrId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidId(dhikrId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'phraseKey', 'sessionCount', 'lifetimeCount',
+                         'targetCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'phraseKey', 'sessionCount', 'lifetimeCount',
+                         'targetCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidDhikrCounter(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidDhikrCounter(incoming()) &&
+                       isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidId(dhikrId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().phraseKey == existing().phraseKey &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action: Increment tasbih count
+                         incoming().diff(existing()).affectedKeys().hasOnly(['sessionCount', 'lifetimeCount', 'updatedAt']) ||
+                         // Action: Reset session count
+                         incoming().diff(existing()).affectedKeys().hasOnly(['sessionCount', 'updatedAt']) ||
+                         // Action: Update target count
+                         incoming().diff(existing()).affectedKeys().hasOnly(['targetCount', 'updatedAt'])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(dhikrId);
+    }
+
+    // User preferences document
+    match /users/{userId}/settings/{settingId} {
+      allow get: if isOwner(userId) && isValidId(userId) && settingId == 'preferences';
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       settingId == 'preferences' &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'nightlyReminderEnabled', 'reminderHour',
+                         'reminderMinute', 'hapticFeedbackEnabled',
+                         'showTransliteration', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'nightlyReminderEnabled', 'reminderHour',
+                         'reminderMinute', 'hapticFeedbackEnabled',
+                         'showTransliteration', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserPreferences(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidUserPreferences(incoming()) &&
+                       isOwner(userId) &&
+                       isValidId(userId) &&
+                       settingId == 'preferences' &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'nightlyReminderEnabled', 'reminderHour', 'reminderMinute',
+                         'hapticFeedbackEnabled', 'showTransliteration', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId) && settingId == 'preferences';
+    }
+  }
+}

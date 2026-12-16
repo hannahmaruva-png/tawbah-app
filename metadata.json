@@ -1,0 +1,6 @@
+{
+  "name": "Tawbah",
+  "description": "A distraction-free Islamic streak tracker, nightly 9 PM reminder, forgiveness duas, and dhikr counter.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

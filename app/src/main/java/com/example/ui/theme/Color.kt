@@ -1,0 +1,32 @@
+package com.example.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+// Light Sanctuary Palette ("Warm Alabaster & Forest Emerald")
+val EmeraldDeep = Color(0xFF133B30)
+val AlabasterSurface = Color(0xFFFAF8F4)
+val LinenCard = Color(0xFFF1ECE3)
+val LinenElevated = Color(0xFFE7E0D3)
+val SageMuted = Color(0xFF3A6B5C)
+val SageSoftContainer = Color(0xFFD6E8DF)
+val GoldAntique = Color(0xFFB38B40)
+val GoldSoftContainer = Color(0xFFF3E7CE)
+val InkCharcoal = Color(0xFF18211E)
+val InkMuted = Color(0xFF53615C)
+val HairlineLight = Color(0xFFDCD5C7)
+val RoseGentle = Color(0xFF8C4646)
+val RoseSoftContainer = Color(0xFFF5E2E2)
+
+// Dark Night Vigil Palette ("Obsidian Emerald & Warm Gold")
+val ObsidianEmerald = Color(0xFF0C1714)
+val NightMossCard = Color(0xFF13231E)
+val NightMossElevated = Color(0xFF1B3029)
+val MintSage = Color(0xFF8BC4AE)
+val DeepEmeraldContainer = Color(0xFF1B4539)
+val GoldMoonlight = Color(0xFFDEC184)
+val GoldDarkContainer = Color(0xFF3E3119)
+val AlabasterInk = Color(0xFFECEAE3)
+val MutedSageInk = Color(0xFFA7B8B1)
+val HairlineDark = Color(0xFF263B34)
+val RoseNight = Color(0xFFE0A3A3)
+val RoseNightContainer = Color(0xFF442222)

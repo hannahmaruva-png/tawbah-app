@@ -1,0 +1,182 @@
+{
+  "entities": {
+    "PrivatePledge": {
+      "title": "PrivatePledge",
+      "description": "An anonymous private abstinence streak without naming any sin.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID"
+        },
+        "label": {
+          "type": "string",
+          "description": "Neutral private label such as Private Pledge"
+        },
+        "streakStartEpochMs": {
+          "type": "integer",
+          "description": "Epoch milliseconds when the current streak started"
+        },
+        "longestStreakDays": {
+          "type": "integer",
+          "description": "Longest recorded streak in days"
+        },
+        "totalCleanDays": {
+          "type": "integer",
+          "description": "Cumulative clean days across check-ins and streaks"
+        },
+        "totalResets": {
+          "type": "integer",
+          "description": "Number of times tawbah was renewed"
+        },
+        "lastCheckInDate": {
+          "type": "string",
+          "description": "ISO local date YYYY-MM-DD of the most recent daily check-in"
+        },
+        "lastReflectionNote": {
+          "type": "string",
+          "description": "Optional brief private reflection or gratitude note"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "label",
+        "streakStartEpochMs",
+        "longestStreakDays",
+        "totalCleanDays",
+        "totalResets",
+        "lastCheckInDate",
+        "lastReflectionNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DhikrCounter": {
+      "title": "DhikrCounter",
+      "description": "Persisted session and lifetime counter for a specific dhikr or istighfar phrase.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID"
+        },
+        "phraseKey": {
+          "type": "string",
+          "description": "Identifier key for the dhikr phrase"
+        },
+        "sessionCount": {
+          "type": "integer",
+          "description": "Current active tasbih count"
+        },
+        "lifetimeCount": {
+          "type": "integer",
+          "description": "Total cumulative dhikr recitations"
+        },
+        "targetCount": {
+          "type": "integer",
+          "description": "Target count per cycle such as 33 or 100"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "phraseKey",
+        "sessionCount",
+        "lifetimeCount",
+        "targetCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "User preferences for nightly 9 PM notifications, haptics, and dua display.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID"
+        },
+        "nightlyReminderEnabled": {
+          "type": "boolean",
+          "description": "Whether the nightly 9:00 PM reminder notification is active"
+        },
+        "reminderHour": {
+          "type": "integer",
+          "description": "Hour of day (0-23) for nightly reminder, default 21"
+        },
+        "reminderMinute": {
+          "type": "integer",
+          "description": "Minute of hour (0-59) for nightly reminder, default 0"
+        },
+        "hapticFeedbackEnabled": {
+          "type": "boolean",
+          "description": "Whether tactile vibration is enabled on dhikr taps"
+        },
+        "showTransliteration": {
+          "type": "boolean",
+          "description": "Whether Latin transliteration is shown on dua cards"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "nightlyReminderEnabled",
+        "reminderHour",
+        "reminderMinute",
+        "hapticFeedbackEnabled",
+        "showTransliteration",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/pledges/{pledgeId}": {
+      "schema": {
+        "$ref": "#/entities/PrivatePledge"
+      },
+      "description": "Private sin-free streak pledges scoped to the authenticated user"
+    },
+    "/users/{userId}/dhikr/{dhikrId}": {
+      "schema": {
+        "$ref": "#/entities/DhikrCounter"
+      },
+      "description": "Persisted dhikr counters scoped to the authenticated user"
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/UserPreferences"
+      },
+      "description": "User notification and UI preferences document (preferences)"
+    }
+  }
+}

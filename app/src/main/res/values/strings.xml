@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Tawbah</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="notification_channel_name">Nightly 9 PM Reminders</string>
+    <string name="notification_channel_description">Quiet nightly Islamic reflection and Muhasabah check-in at 9:00 PM.</string>
+    <string name="default_pledge_label">Private Pledge</string>
+</resources>
